@@ -179,6 +179,10 @@ print(generate_key())"`.
    the key you saved.
 5. Start everything: `docker compose up -d`.
 
+Going back to a version from before AES-256 narrations is safe, but that version cannot read the
+original text of rows added since: it shows their cleaned text. They are readable again when you
+update.
+
 ## Update to a newer version
 
 1. Back up ([above](#back-up-your-data)).

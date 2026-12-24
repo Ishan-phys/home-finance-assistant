@@ -39,7 +39,8 @@ We aim to acknowledge a report within a week and to say how we will handle it so
   than the open internet.
 - **Original narrations are encrypted, the rest of the database is not.** The unredacted bank text
   is sealed with a key (`NARRATION_KEY`, or a generated file in a Docker volume), so a leaked
-  database dump shows ciphertext. Anyone with access to the host can read both the key and the
+  database dump shows ciphertext. New rows use AES-256-GCM; rows stored by older versions stay in
+  AES-128 (Fernet) and still open with the same key. Anyone with access to the host can read both the key and the
   database, so use full-disk encryption. `make backup` covers the database only: back the key up
   with it, because a lost key falls back to the redacted text.
 - **Uploads are capped** at 10 MiB and 20,000 rows, and the file type is checked from its bytes.
@@ -49,6 +50,23 @@ We aim to acknowledge a report within a week and to say how we will handle it so
   category.
 - **Statement passwords** are used in memory to open a file and are never stored or logged.
 - **Back up before upgrading**: migration `0006` is one-way.
+
+## Post-quantum cryptography
+
+Someone could record encrypted traffic today and decrypt it once a large quantum computer exists.
+
+- **Calls to the model providers** offer the hybrid key exchange `X25519MLKEM768` (ML-KEM-768,
+  FIPS 203, with X25519) and fall back to classical X25519 if the provider does not support it.
+  The API logs a warning at start if its own side stops offering it. Do not set `SSL_ECDH_CURVE`:
+  it turns the hybrid off for OpenAI chat.
+- **Stored narrations, session cookies and the password hash** use symmetric cryptography, which
+  quantum computers do not break. The app has no public-key signatures to replace.
+- **Provider certificates** are still classical (ECDSA). That matters only once such a computer
+  exists, and only the providers and certificate authorities can change it.
+- **Reaching the app from another device** depends on what you put in front of it. This link
+  carries the most sensitive data, so check that its key exchange is post-quantum. For an HTTPS
+  proxy, `openssl s_client -groups X25519MLKEM768 -connect HOST:443` (OpenSSL 3.5 or newer)
+  connects only if it is.
 
 ## Keys
 
