@@ -386,10 +386,10 @@ def _sealed(db: Database):  # type: ignore[no-untyped-def]
 
 
 def test_originals_are_kept_sealed_and_readable_with_the_key(database: Database) -> None:
-    from cfo.vault import FernetVault, generate_key
+    from cfo.vault import NarrationVault, generate_key
 
     accts = accounts(database)
-    vault = FernetVault(generate_key())
+    vault = NarrationVault(generate_key())
     upload_statement(
         database, accts["bank"].id, "hdfc_bank_sep.csv", fixture("hdfc_bank_sep.csv"),
         FakeModel(), TODAY, vault=vault,
@@ -405,14 +405,14 @@ def test_originals_are_kept_sealed_and_readable_with_the_key(database: Database)
 def test_a_rule_can_match_text_that_redaction_removed(database: Database) -> None:
     from cfo.ledger.repositories.rules import RuleRepository
     from cfo.rules import MatchMode
-    from cfo.vault import FernetVault, generate_key
+    from cfo.vault import NarrationVault, generate_key
 
     accts = accounts(database)
     with database.transaction() as s:
         RuleRepository(s).add("Ref", "REF000009", MatchMode.CONTAINS, "debit", "Expenses:Health")
     upload_statement(
         database, accts["bank"].id, "hdfc_bank_sep.csv", fixture("hdfc_bank_sep.csv"),
-        FakeModel(), TODAY, vault=FernetVault(generate_key()),
+        FakeModel(), TODAY, vault=NarrationVault(generate_key()),
     )  # fmt: skip
     hits = [
         t
@@ -423,7 +423,7 @@ def test_a_rule_can_match_text_that_redaction_removed(database: Database) -> Non
 
 
 def test_reupload_attaches_originals_without_duplicating_rows(database: Database) -> None:
-    from cfo.vault import FernetVault, generate_key
+    from cfo.vault import NarrationVault, generate_key
 
     accts = accounts(database)
     upload(database, accts["bank"], "hdfc_bank_sep.csv")  # first, with no vault
@@ -431,7 +431,7 @@ def test_reupload_attaches_originals_without_duplicating_rows(database: Database
     assert _sealed(database)[1] == {}
     upload_statement(
         database, accts["bank"].id, "hdfc_bank_sep.csv", fixture("hdfc_bank_sep.csv"),
-        FakeModel(), TODAY, vault=FernetVault(generate_key()),
+        FakeModel(), TODAY, vault=NarrationVault(generate_key()),
     )  # fmt: skip
     all_txs, blobs = _sealed(database)
     assert len(all_txs) == before and len(blobs) == before
@@ -440,12 +440,12 @@ def test_reupload_attaches_originals_without_duplicating_rows(database: Database
 def test_removing_a_statement_removes_its_originals(database: Database) -> None:
     from cfo.ledger.journal import remove_import
     from cfo.ledger.repositories.originals import OriginalRepository
-    from cfo.vault import FernetVault, generate_key
+    from cfo.vault import NarrationVault, generate_key
 
     accts = accounts(database)
     result = upload_statement(
         database, accts["bank"].id, "hdfc_bank_sep.csv", fixture("hdfc_bank_sep.csv"),
-        FakeModel(), TODAY, vault=FernetVault(generate_key()),
+        FakeModel(), TODAY, vault=NarrationVault(generate_key()),
     )  # fmt: skip
     with database.transaction() as s:
         remove_import(s, result.import_id)
@@ -457,7 +457,7 @@ def test_misaligned_original_parse_keeps_none(database: Database, monkeypatch) -
     from dataclasses import replace
 
     from cfo.parse.registry import ADAPTERS
-    from cfo.vault import FernetVault, generate_key
+    from cfo.vault import NarrationVault, generate_key
 
     real = ADAPTERS["hdfc_bank"]
     calls = {"n": 0}
@@ -474,7 +474,7 @@ def test_misaligned_original_parse_keeps_none(database: Database, monkeypatch) -
     accts = accounts(database)
     result = upload_statement(
         database, accts["bank"].id, "hdfc_bank_sep.csv", fixture("hdfc_bank_sep.csv"),
-        FakeModel(), TODAY, vault=FernetVault(generate_key()),
+        FakeModel(), TODAY, vault=NarrationVault(generate_key()),
     )  # fmt: skip
     assert result.rows_inserted > 0 and _sealed(database)[1] == {}
     assert any("original narrations could not be kept" in w for w in result.warnings)

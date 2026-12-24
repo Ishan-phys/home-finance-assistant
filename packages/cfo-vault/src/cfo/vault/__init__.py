@@ -3,17 +3,25 @@ unredacted narration of a statement row. Nothing but this module knows the ciphe
 
 from __future__ import annotations
 
+import base64
 import logging
 import os
 from collections.abc import Mapping
 from pathlib import Path
 from typing import Protocol
 
+from cryptography.exceptions import InvalidTag
 from cryptography.fernet import Fernet, InvalidToken
+from cryptography.hazmat.primitives import hashes
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 
 log = logging.getLogger("cfo.vault")
 
-__all__ = ["FernetVault", "Vault", "generate_key", "load_vault"]
+_V2 = b"v2:"
+_NONCE_BYTES = 12
+
+__all__ = ["NarrationVault", "Vault", "generate_key", "load_vault"]
 
 
 class Vault(Protocol):
@@ -28,24 +36,38 @@ def generate_key() -> str:
     return Fernet.generate_key().decode()
 
 
-class FernetVault:
-    """Authenticated encryption (AES-128-CBC with HMAC-SHA256, via Fernet)."""
+class NarrationVault:
+    """Authenticated encryption with AES-256-GCM.
+
+    Sealed text is `v2:`, a 12-byte random nonce, then the ciphertext and tag. The name in front
+    says how to open it, so a later cipher can be added without rewriting stored rows. Text with no
+    name is from before v2 and is a Fernet token (AES-128); it still opens with the same key."""
 
     def __init__(self, key: str | bytes) -> None:
         try:
-            self._f = Fernet(key)
+            self._fernet = Fernet(key)
+            secret = base64.urlsafe_b64decode(key)
         except (ValueError, TypeError) as exc:
             raise ValueError(
                 "the narration key is not valid; generate one with cfo.vault.generate_key()"
             ) from exc
+        # A separate key for v2, so the two ciphers never share key bytes.
+        self._aes = AESGCM(
+            HKDF(hashes.SHA256(), length=32, salt=None, info=b"cfo-vault v2").derive(secret)
+        )
 
     def seal(self, text: str) -> bytes:
-        return self._f.encrypt(text.encode())
+        nonce = os.urandom(_NONCE_BYTES)
+        return _V2 + nonce + self._aes.encrypt(nonce, text.encode(), _V2)
 
     def open(self, blob: bytes) -> str | None:
+        blob = bytes(blob)
         try:
-            return self._f.decrypt(bytes(blob)).decode()
-        except InvalidToken:
+            if not blob.startswith(_V2):
+                return self._fernet.decrypt(blob).decode()
+            body = blob[len(_V2) :]
+            return self._aes.decrypt(body[:_NONCE_BYTES], body[_NONCE_BYTES:], _V2).decode()
+        except (InvalidToken, InvalidTag, ValueError):  # ValueError: a cut-off nonce
             return None
 
 
@@ -56,7 +78,7 @@ def load_vault(env: Mapping[str, str]) -> Vault | None:
     created, readable by the owner only, when it does not exist yet."""
     key = (env.get("NARRATION_KEY") or "").strip()
     if key:
-        return FernetVault(key)
+        return NarrationVault(key)
     path = (env.get("NARRATION_KEY_FILE") or "").strip()
     if not path:
         return None
@@ -67,4 +89,4 @@ def load_vault(env: Mapping[str, str]) -> Vault | None:
         with os.fdopen(fd, "w") as handle:
             handle.write(generate_key())
         log.info("created a new narration key file")
-    return FernetVault(file.read_text().strip())
+    return NarrationVault(file.read_text().strip())

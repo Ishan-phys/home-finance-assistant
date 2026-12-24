@@ -7,7 +7,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import date
 
-from cfo.api import auth, errors, guard
+from cfo.api import auth, errors, guard, tls
 from cfo.api.chat import ChatRegistry
 from cfo.api.config import Settings
 from cfo.categorize.categorizer import AnthropicClient, ModelClient
@@ -101,6 +101,7 @@ def create_app(
     guard.install(app, cfg.allowed_hosts or guard.DEFAULT_HOSTS)
     auth.install(app, cfg)  # sign-in and health: the only routes without the owner's session
     model = chat_model or build_chat_model(cfg)
+    tls.warn_if_classical()
     locked = [Depends(auth.require_owner)]
     app.include_router(auth.docs_router(app), dependencies=locked)
     app.include_router(build_router(deps, ChatRegistry(deps.db, clock, model)), dependencies=locked)

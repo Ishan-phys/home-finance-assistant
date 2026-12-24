@@ -1,7 +1,7 @@
 """Keep other websites out of a local API.
 
-The API has no login: it is meant to be reached from this machine only. A page on any website in
-the owner's browser could still try to talk to 127.0.0.1 (a form post, or DNS rebinding that makes
+The owner's session cookie locks the API, but a page on any website in the owner's browser could
+still try to talk to 127.0.0.1 (a form post, or DNS rebinding that makes
 an attacker's domain resolve to it). Two checks close that: the Host header must name this machine
 or the web service, and a browser's Origin on a request that changes data must do the same."""
 
