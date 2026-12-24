@@ -7,8 +7,8 @@
 # categorizer needs openai>=3.26. Revisit when litellm supports openai 3, or when the OpenAI
 # chat path moves off litellm.
 #
-# opentelemetry-api: the fix (1.45.1) is blocked by google-adk, which pins opentelemetry-api<=1.44.
-# The flaw is in parsing an inbound W3C tracestate HTTP header; this app does no inbound tracing.
+# pillow: a crafted TIFF can crash ImageMath division. No fixed release exists yet. pdfplumber and
+# pikepdf never call ImageMath, and uploads do not accept TIFF. Remove this when a fix is released.
 PYSEC-2026-2598  # litellm
 PYSEC-2026-2599  # litellm
 PYSEC-2026-2600  # litellm
@@ -25,4 +25,4 @@ PYSEC-2026-4067  # litellm
 PYSEC-2026-4070  # litellm
 GHSA-hhww-mrg2-969h  # litellm (/sso/debug/callback, proxy only)
 GHSA-g5ff-637f-6q2m  # litellm (/utils/transform_request, proxy only)
-CVE-2026-114603  # opentelemetry-api
+CVE-2026-137940  # pillow (ImageMath only)
