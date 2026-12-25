@@ -17,9 +17,9 @@ from cfo.core.dates import today_ist
 from cfo.ledger.repositories.db import Database
 from cfo.vault import Vault, load_vault
 from fastapi import Depends, FastAPI
+from google.adk.integrations.openai import OpenAIResponsesLlm
 from google.adk.models.anthropic_llm import AnthropicLlm
 from google.adk.models.base_llm import BaseLlm
-from google.adk.models.lite_llm import LiteLlm
 
 
 @dataclass(slots=True)
@@ -73,7 +73,8 @@ def build_chat_model(cfg: Settings) -> BaseLlm:
     provider = provider_from_env() or "anthropic"
     model = cfg.chat_model or DEFAULT_CHAT_MODELS[provider]
     if provider == "openai":
-        return LiteLlm(model=f"openai/{model}")
+        # Without store=False OpenAI keeps every conversation. ADK holds the history itself.
+        return OpenAIResponsesLlm(model=model, store=False)
     return AnthropicLlm(model=model)
 
 

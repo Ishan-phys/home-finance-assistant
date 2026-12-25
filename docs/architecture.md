@@ -70,7 +70,7 @@ A `uv` workspace of small packages. Each declares which others it may import, an
 | `cfo-rules` | The pure owner-rule engine: match text, first match wins | core |
 | `cfo-ledger` | Schema, migrations, repositories, setup and journal services, reports | core, metrics, rules, vault |
 | `cfo-ingest` | The upload pipeline above | core, parse, doc, redact, categorize, ledger, vault |
-| `cfo-agent` | The chat agent (Google ADK over LiteLLM) and its read-only tools | core, metrics, ledger, redact |
+| `cfo-agent` | The chat agent (Google ADK, calling the provider's SDK) and its read-only tools | core, metrics, ledger, redact |
 | `cfo-testing` | Shared test support, including the throwaway PostgreSQL; never shipped | (development only) |
 | `cfo-api` (`api/`) | The FastAPI app | the packages it serves |
 

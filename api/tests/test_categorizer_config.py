@@ -41,16 +41,16 @@ def test_the_one_key_set_picks_the_provider_for_categorization(
 
 
 def test_the_one_key_set_picks_the_chat_model(monkeypatch: pytest.MonkeyPatch) -> None:
+    from google.adk.integrations.openai import OpenAIResponsesLlm
     from google.adk.models.anthropic_llm import AnthropicLlm
-    from google.adk.models.lite_llm import LiteLlm
 
     clear_keys(monkeypatch)
     assert isinstance(build_chat_model(settings()), AnthropicLlm)
     monkeypatch.setenv("OPENAI_API_KEY", "sk-test")
     chosen = build_chat_model(settings())
-    assert isinstance(chosen, LiteLlm) and chosen.model == "openai/gpt-5.5"
+    assert isinstance(chosen, OpenAIResponsesLlm) and chosen.model == "gpt-5.5"
     custom = build_chat_model(settings(CHAT_MODEL="gpt-x"))
-    assert isinstance(custom, LiteLlm) and custom.model == "openai/gpt-x"
+    assert isinstance(custom, OpenAIResponsesLlm) and custom.model == "gpt-x"
 
 
 def test_both_keys_is_refused_with_a_clear_message(monkeypatch: pytest.MonkeyPatch) -> None:

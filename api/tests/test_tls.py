@@ -8,7 +8,10 @@ import logging
 import ssl
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from typing import Any
 
+import anthropic
+import openai
 import pytest
 from cfo.api import tls
 from cryptography import x509
@@ -17,11 +20,6 @@ from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.x509.oid import NameOID
 
 HYBRID, X25519 = 0x11EC, 0x001D
-
-
-@pytest.fixture(autouse=True)
-def _no_curve_override(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.delenv("SSL_ECDH_CURVE", raising=False)
 
 
 @pytest.fixture
@@ -88,34 +86,23 @@ def test_this_runtime_offers_the_hybrid_group() -> None:
     )
 
 
-def test_the_curve_override_is_noticed(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("SSL_ECDH_CURVE", "X25519")
-    assert not tls.offers_hybrid(tls.model_context())
-
-
-def test_litellm_follows_the_same_rules(monkeypatch: pytest.MonkeyPatch) -> None:
-    """The OpenAI chat path builds its own TLS settings, so check the real ones."""
-    from litellm.llms.custom_httpx.http_handler import get_ssl_configuration
-
-    ctx = get_ssl_configuration()
-    assert isinstance(ctx, ssl.SSLContext) and tls.offers_hybrid(ctx)
-    monkeypatch.setenv("SSL_ECDH_CURVE", "X25519")
-    ctx = get_ssl_configuration()
-    assert isinstance(ctx, ssl.SSLContext) and not tls.offers_hybrid(ctx)
+@pytest.mark.parametrize("sdk", [openai.AsyncOpenAI, openai.OpenAI, anthropic.AsyncAnthropic])
+def test_the_provider_sdks_offer_it_with_their_own_settings(sdk: Any) -> None:
+    """Each SDK builds its own TLS settings, so check the real ones."""
+    ctx = sdk(api_key="sk-test")._client._transport._pool._ssl_context
+    assert tls.offers_hybrid(ctx)
+    old = [c["name"] for c in ctx.get_ciphers() if c["protocol"] != "TLSv1.3"]
+    assert all(name.startswith(("ECDHE-", "DHE-")) for name in old)  # forward secrecy
 
 
 def test_startup_warns_only_when_hybrid_is_lost(
     monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
 ) -> None:
+    classical = ssl.create_default_context()
+    classical.set_ecdh_curve("X25519")
     with caplog.at_level(logging.WARNING, logger="cfo.api.tls"):
         tls.warn_if_classical()
         assert not caplog.records
-        monkeypatch.setenv("SSL_ECDH_CURVE", "X25519")
+        monkeypatch.setattr(tls, "model_context", lambda: classical)
         tls.warn_if_classical()
-    assert "SSL_ECDH_CURVE" in caplog.text
-
-
-def test_an_unknown_curve_name_does_not_stop_startup(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("SSL_ECDH_CURVE", "not-a-curve")
-    tls.warn_if_classical()  # LiteLLM ignores a bad name too, and keeps the defaults
-    assert tls.offers_hybrid(tls.model_context())
+    assert "X25519MLKEM768" in caplog.text

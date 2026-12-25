@@ -1,15 +1,13 @@
 """Check that calls to the model providers offer post-quantum key exchange.
 
 Traffic recorded today could be decrypted later by a quantum computer. The hybrid group
-X25519MLKEM768 prevents that, and OpenSSL 3.5 and newer offer it by default. Two things can lose it
-without any error: an older OpenSSL, and SSL_ECDH_CURVE, a LiteLLM setting that forces one curve.
-Losing it is worth a warning and not a refusal: classical TLS 1.3 is still safe against today's
-computers."""
+X25519MLKEM768 prevents that, and OpenSSL 3.5 and newer offer it by default. An older OpenSSL loses it
+without any error. That is worth a warning and not a refusal: classical TLS 1.3 is still safe against
+today's computers."""
 
 from __future__ import annotations
 
 import logging
-import os
 import ssl
 
 log = logging.getLogger("cfo.api.tls")
@@ -55,20 +53,14 @@ def offers_hybrid(ctx: ssl.SSLContext) -> bool:
 
 
 def model_context() -> ssl.SSLContext:
-    """Default client TLS settings with SSL_ECDH_CURVE applied the way LiteLLM applies it."""
-    ctx = ssl.create_default_context()
-    if curve := os.environ.get("SSL_ECDH_CURVE"):
-        try:
-            ctx.set_ecdh_curve(curve)
-        except ValueError:
-            pass  # LiteLLM ignores an unknown name too
-    return ctx
+    """Default client TLS settings. The provider SDKs keep the default key-exchange groups."""
+    return ssl.create_default_context()
 
 
 def warn_if_classical() -> None:
     if not offers_hybrid(model_context()):
         log.warning(
             "calls to the model provider may not use post-quantum key exchange (X25519MLKEM768): "
-            "remove SSL_ECDH_CURVE if it is set, and use OpenSSL 3.5 or newer (this is %s)",
+            "use OpenSSL 3.5 or newer (this is %s)",
             ssl.OPENSSL_VERSION,
         )

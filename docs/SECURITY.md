@@ -26,8 +26,9 @@ We aim to acknowledge a report within a week and to say how we will handle it so
   looks like a business, or an unusual nickname on no list, can get through. The Privacy card
   previews exactly what would be sent so you can add terms for anything missed.
 - **Models see redacted text only**, but they do see merchants, amounts and dates. If you enable
-  OpenAI's Decisions API or Anthropic's API, those providers receive that redacted text. Check
-  your account's data-retention settings.
+  OpenAI's Decisions API or Anthropic's API, those providers receive that redacted text. Chat
+  asks OpenAI not to store the conversation (`store: false`). A provider can still keep requests for
+  a time to detect abuse, so check your account's data-retention settings.
 - **The app is a single-household tool with one owner sign-in.** Every API route except `/health`
   and the sign-in routes needs a valid session cookie. The password is stored only as a salted
   scrypt hash (`OWNER_PASSWORD_HASH`), sessions last 5 days, and repeated wrong passwords lock the
@@ -57,8 +58,7 @@ Someone could record encrypted traffic today and decrypt it once a large quantum
 
 - **Calls to the model providers** offer the hybrid key exchange `X25519MLKEM768` (ML-KEM-768,
   FIPS 203, with X25519) and fall back to classical X25519 if the provider does not support it.
-  The API logs a warning at start if its own side stops offering it. Do not set `SSL_ECDH_CURVE`:
-  it turns the hybrid off for OpenAI chat.
+  The API logs a warning at start if its own side stops offering it.
 - **Stored narrations, session cookies and the password hash** use symmetric cryptography, which
   quantum computers do not break. The app has no public-key signatures to replace.
 - **Provider certificates** are still classical (ECDSA). That matters only once such a computer
