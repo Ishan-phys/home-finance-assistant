@@ -133,6 +133,8 @@ class ChatService:
             user_id=USER_ID, session_id=sid, new_message=content
         ):
             if event.content is None or not event.content.parts:
+                if event.error_code:  # OpenAI can report a failure inside a successful reply
+                    raise RuntimeError(f"the model did not answer: {event.error_code}")
                 continue
             for part in event.content.parts:
                 if part.function_call is not None:

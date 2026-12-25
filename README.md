@@ -118,7 +118,7 @@ for the packages and the rules that hold them together.
 | Web | Next.js 16, React 19, Tailwind CSS 4, shadcn/ui |
 | API | FastAPI, Python 3.13 |
 | Ledger | PostgreSQL 16, SQLAlchemy 2, Alembic |
-| Assistant | Google ADK over LiteLLM, with Claude or OpenAI |
+| Assistant | Google ADK, calling the Claude or OpenAI SDK directly |
 | Quality | pytest with testcontainers, Playwright, Ruff, strict mypy, CodeQL, gitleaks |
 
 ## Documentation

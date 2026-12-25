@@ -23,9 +23,6 @@ services:
       DATABASE_URL: postgresql+psycopg://cfo:${POSTGRES_PASSWORD:-cfo-local-dev}@db:5432/cfo
       # Original narrations are kept encrypted with this key; losing the volume loses the readable text.
       NARRATION_KEY_FILE: /keys/narration.key
-      # LiteLLM's own list ends in ciphers without forward secrecy, where one stolen server key opens
-      # every recorded call. This keeps its TLS 1.3 choices and only the ECDHE ones for TLS 1.2.
-      LITELLM_SSL_CIPHERS: "TLS_AES_256_GCM_SHA384:TLS_AES_128_GCM_SHA256:TLS_CHACHA20_POLY1305_SHA256:ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20-POLY1305"
     volumes:
       - keys:/keys
     depends_on:
