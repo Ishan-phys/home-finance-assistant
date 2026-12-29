@@ -13,6 +13,9 @@ services:
       SESSION_COOKIE_SECURE: "false"
     ports: !override
       - "127.0.0.1:8100:8000"
+  mcp:
+    ports: !override
+      - "127.0.0.1:8300:8200"
   web:
     ports: !override
       - "127.0.0.1:3210:3000"

@@ -35,6 +35,7 @@ Restarting alone is not enough. `docker compose up -d` is what makes the app rea
 | `CATEGORIZATION_MODEL` | `claude-haiku-4-5-20251001` | The Claude model that sorts transactions |
 | `CHAT_MODEL` | empty | The assistant's model. Empty means the provider's default (`claude-sonnet-5-5` or `gpt-5.5`) |
 | `NARRATION_KEY` | generated | The key that encrypts the original bank text of each row. See [Backups](#back-up-your-data) |
+| `MCP_TOKEN` | empty | The token Claude Desktop sends to read your books. At least 32 characters; empty keeps that door shut. See [Claude Desktop](mcp.md) |
 | `ALLOWED_HOSTS` | empty | Extra names the app answers to. See [Using it from another device](#using-it-from-another-device) |
 | `POSTGRES_PASSWORD` | `cfo-local-dev` | The database password. The database cannot be reached from outside Docker, so the default is fine |
 

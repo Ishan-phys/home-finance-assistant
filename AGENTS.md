@@ -13,7 +13,7 @@ before a non-trivial change.
 
 | Path | What |
 | --- | --- |
-| `packages/cfo-*` | Python `uv` workspace packages (core, doc, vault, redact, parse, categorize, metrics, rules, ledger, ingest, agent, testing) |
+| `packages/cfo-*` | Python `uv` workspace packages (core, doc, vault, redact, parse, categorize, metrics, rules, ledger, ingest, agent, mcp, testing) |
 | `api/` | FastAPI app (`api/src/cfo/api/app.py` is the entry point, routes in `routes.py`) |
 | `web/` | Next.js cockpit. **Read `web/AGENTS.md` first**: this Next.js version differs from your training data |
 | `fixtures/` | Synthetic statements and hand-derived expected figures |

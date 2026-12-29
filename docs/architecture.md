@@ -14,6 +14,9 @@ flowchart LR
     api --> ingest["cfo-ingest<br/>upload pipeline"]
     api --> ledger["cfo-ledger<br/>schema, services, reports"]
     api --> agent["cfo-agent<br/>chat and its tools"]
+    desktop["Claude Desktop<br/>(over Tailscale)"] -- "token" --> mcp["cfo-mcp<br/>read-only tools (127.0.0.1:8200)"]
+    mcp --> ledger
+    mcp --> agent
     ingest --> ledger
     ledger --> metrics["cfo-metrics<br/>pure figures"]
     agent --> ledger
@@ -71,6 +74,7 @@ A `uv` workspace of small packages. Each declares which others it may import, an
 | `cfo-ledger` | Schema, migrations, repositories, setup and journal services, reports | core, metrics, rules, vault |
 | `cfo-ingest` | The upload pipeline above | core, parse, doc, redact, categorize, ledger, vault |
 | `cfo-agent` | The chat agent (Google ADK, calling the provider's SDK) and its read-only tools | core, metrics, ledger, redact |
+| `cfo-mcp` | The [MCP server](mcp.md): masked, read-only tools over HTTP, its own Compose service | core, metrics, ledger, redact, agent |
 | `cfo-testing` | Shared test support, including the throwaway PostgreSQL; never shipped | (development only) |
 | `cfo-api` (`api/`) | The FastAPI app | the packages it serves |
 
@@ -85,7 +89,7 @@ A `uv` workspace of small packages. Each declares which others it may import, an
   only explains them.
 - **Nothing leaves the machine unredacted.** Text sent to a model passes through `cfo-redact`
   first, and the model's replies are unmasked only on the way back to the owner.
-- **Local only.** Web and API bind to `127.0.0.1`; PostgreSQL publishes no port.
+- **Local only.** Web, API and MCP server bind to `127.0.0.1`; PostgreSQL publishes no port.
 
 ## Where to look
 
