@@ -38,6 +38,10 @@ We aim to acknowledge a report within a week and to say how we will handle it so
   end every session, change `SESSION_SECRET`. This is a single-owner sign-in, not a multi-user
   system, and it has no second factor. Put a network in front of it (for example Tailscale) rather
   than the open internet.
+- **The MCP server is a second way in.** With `MCP_TOKEN` set, whoever holds the token and can
+  reach the server reads every person's masked books, without the owner sign-in. It cannot write.
+  Keep it on your tailnet (`tailscale serve`, never `funnel`), and change the token to revoke
+  access. What an MCP client reads goes to its model provider. See [mcp.md](mcp.md).
 - **Original narrations are encrypted, the rest of the database is not.** The unredacted bank text
   is sealed with a key (`NARRATION_KEY`, or a generated file in a Docker volume), so a leaked
   database dump shows ciphertext. New rows use AES-256-GCM; rows stored by older versions stay in

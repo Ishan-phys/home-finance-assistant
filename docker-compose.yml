@@ -15,6 +15,7 @@ services:
       retries: 10
 
   api:
+    image: ${COMPOSE_PROJECT_NAME}-api
     build:
       context: .
       dockerfile: api/Dockerfile
@@ -38,6 +39,29 @@ services:
       timeout: 5s
       retries: 6
       start_period: 30s
+
+  # The read-only MCP server for an assistant such as Claude Desktop (docs/mcp.md). It gets no model
+  # keys, sign-in secrets or narration key, only the database and its own token. Without MCP_TOKEN
+  # it refuses every request.
+  mcp:
+    image: ${COMPOSE_PROJECT_NAME}-api  # built by `api`; building it twice at once can fail
+    pull_policy: never
+    command: ["python", "-m", "cfo.mcp"]
+    environment:
+      DATABASE_URL: postgresql+psycopg://cfo:${POSTGRES_PASSWORD:-cfo-local-dev}@db:5432/cfo
+      MCP_TOKEN: ${MCP_TOKEN:-}
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-}
+    depends_on:
+      api:
+        condition: service_healthy  # the API runs the migrations
+    ports:
+      - "127.0.0.1:8200:8200"
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8200/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 15s
 
   web:
     build:

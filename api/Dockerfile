@@ -10,7 +10,8 @@ COPY pyproject.toml uv.lock .python-version ./
 COPY packages ./packages
 COPY api ./api
 COPY fixtures ./fixtures
-RUN uv sync --frozen --no-dev --package cfo-api
+# One image for both services: the API, and the MCP server Compose starts from it.
+RUN uv sync --frozen --no-dev --package cfo-api --package cfo-mcp
 ENV PATH="/app/.venv/bin:$PATH"
 RUN useradd --system --no-create-home cfo && mkdir /keys && chown cfo /keys
 USER cfo

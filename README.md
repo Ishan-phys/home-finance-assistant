@@ -52,6 +52,8 @@ your name, account numbers or phone number.
   transaction to make a rule.
 - **An assistant that cannot make numbers up.** Ask "how much can I safely spend this month?" It
   answers with figures looked up by tools over your ledger, never invented by the model.
+- **Plan with Claude Desktop.** A read-only [MCP server](docs/mcp.md) lets Claude on your own
+  computer read masked figures and transactions over Tailscale.
 - **Explains itself.** Every page opens with a short note on what it shows and what you can do
   there.
 - **Indian banks first.** HDFC (account and credit card), SBI, Axis credit card and Groww (mutual

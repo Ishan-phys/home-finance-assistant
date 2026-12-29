@@ -30,6 +30,7 @@ RULES: dict[str, tuple[str, set[str]]] = {
         {"core", "parse", "doc", "redact", "categorize", "ledger", "vault"},
     ),
     "packages/cfo-agent": ("agent", {"core", "metrics", "ledger", "redact"}),
+    "packages/cfo-mcp": ("mcp", {"core", "metrics", "ledger", "redact", "agent"}),
     "api": (
         "api",
         {

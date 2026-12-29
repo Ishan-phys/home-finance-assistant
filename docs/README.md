@@ -23,6 +23,7 @@ your first answer, step by step.
 - [Architecture](architecture.md): the packages, a statement's journey, and the rules that hold
   them together
 - [HTTP API](api.md): routes, amounts and errors
+- [Claude Desktop (MCP)](mcp.md): let Claude read your books over Tailscale
 - [Database migrations](database-migrations.md): every revision and how to apply one
 - [Contributing](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md)
 - [AGENTS.md](../AGENTS.md): instructions for AI coding agents working in this repo

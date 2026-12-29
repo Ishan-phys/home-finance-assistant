@@ -5,7 +5,7 @@ description = "AI CFO workspace: installs every package for development"
 requires-python = ">=3.13"
 dependencies = [
     "cfo-core", "cfo-doc", "cfo-redact", "cfo-parse", "cfo-categorize", "cfo-metrics", "cfo-rules", "cfo-vault",
-    "cfo-ledger", "cfo-ingest", "cfo-agent", "cfo-api",
+    "cfo-ledger", "cfo-ingest", "cfo-agent", "cfo-mcp", "cfo-api",
 ]
 
 [dependency-groups]
@@ -36,6 +36,7 @@ cfo-vault = { workspace = true }
 cfo-ledger = { workspace = true }
 cfo-ingest = { workspace = true }
 cfo-agent = { workspace = true }
+cfo-mcp = { workspace = true }
 cfo-api = { workspace = true }
 cfo-testing = { workspace = true }
 
@@ -61,7 +62,7 @@ mypy_path = [
     "packages/cfo-core/src", "packages/cfo-doc/src", "packages/cfo-redact/src",
     "packages/cfo-parse/src", "packages/cfo-categorize/src", "packages/cfo-metrics/src", "packages/cfo-rules/src", "packages/cfo-vault/src",
     "packages/cfo-ledger/src", "packages/cfo-ingest/src", "packages/cfo-agent/src",
-    "packages/cfo-testing/src", "api/src",
+    "packages/cfo-testing/src", "packages/cfo-mcp/src", "api/src",
 ]
 
 [[tool.mypy.overrides]]
